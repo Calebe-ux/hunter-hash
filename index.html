@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash Hunter Pro</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+.container{
+width:800px;
+max-width:95%;
+background:rgba(255,255,255,.05);
+padding:30px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 0 30px rgba(0,255,255,.2);
+}
+
+h1{
+color:#38bdf8;
+margin-bottom:15px;
+}
+
+.painel{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin:20px 0;
+}
+
+.card{
+background:#1e293b;
+padding:10px;
+border-radius:10px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+}
+
+button{
+background:#06b6d4;
+border:none;
+padding:12px 25px;
+border-radius:8px;
+color:white;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+background:#0891b2;
+}
+
+#resultado{
+margin-top:20px;
+font-size:20px;
+}
+
+.barra{
+height:20px;
+background:#334155;
+border-radius:10px;
+overflow:hidden;
+margin-top:15px;
+}
+
+.progresso{
+height:100%;
+width:0%;
+background:#22c55e;
+transition:.5s;
+}
+
+.conquista{
+margin-top:15px;
+color:gold;
+font-weight:bold;
+}
+
+#ranking{
+margin-top:20px;
+text-align:left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Hash Hunter Pro</h1>
+
+<div class="painel">
+
+<div class="card">
+🏆<br>
+<span id="pontos">0</span>
+</div>
+
+<div class="card">
+⏱️<br>
+<span id="tempo">60</span>s
+</div>
+
+<div class="card">
+🎯<br>
+<span id="nivel">Fácil</span>
+</div>
+
+</div>
+
+<p>Digite duas palavras diferentes:</p>
+
+<input id="p1" placeholder="Palavra 1">
+<input id="p2" placeholder="Palavra 2">
+
+<button onclick="verificar()">
+Calcular Hash
+</button>
+
+<div class="barra">
+<div class="progresso" id="progresso"></div>
+</div>
+
+<div id="resultado"></div>
+<div class="conquista" id="conquista"></div>
+
+<div id="ranking">
+<h3>🏅 Ranking Local</h3>
+<ul id="listaRanking"></ul>
+</div>
+
+</div>
+
+<script>
+
+let pontos = 0;
+let tempo = 60;
+let nivel = "Fácil";
+
+function calculaHash(texto){
+let soma = 0;
+
+for(let i=0;i<texto.length;i++){
+soma += texto.charCodeAt(i);
+}
+
+return soma;
+}
+
+function atualizarBarra(){
+let porcentagem = Math.min((pontos / 1000) * 100, 100);
+document.getElementById("progresso").style.width =
+porcentagem + "%";
+}
+
+function verificar(){
+
+let p1 = document.getElementById("p1").value;
+let p2 = document.getElementById("p2").value;
+
+let h1 = calculaHash(p1);
+let h2 = calculaHash(p2);
+
+if(p1 !== p2 && h1 === h2){
+
+pontos += 100;
+
+document.getElementById("resultado").innerHTML =
+"🏆 Colisão encontrada!<br>" +
+p1 + " = " + h1 + "<br>" +
+p2 + " = " + h2;
+
+}else{
+
+document.getElementById("resultado").innerHTML =
+"❌ Não houve colisão.<br>" +
+p1 + " = " + h1 + "<br>" +
+p2 + " = " + h2;
+
+}
+
+document.getElementById("pontos").textContent = pontos;
+
+if(pontos >= 500) nivel = "Médio";
+if(pontos >= 1000) nivel = "Difícil";
+
+document.getElementById("nivel").textContent = nivel;
+
+if(pontos >= 300)
+document.getElementById("conquista").innerHTML =
+"🥉 Conquista: Iniciante Hash";
+
+if(pontos >= 700)
+document.getElementById("conquista").innerHTML =
+"🥈 Conquista: Mestre das Colisões";
+
+if(pontos >= 1000)
+document.getElementById("conquista").innerHTML =
+"🥇 Conquista: Lenda da Criptografia";
+
+atualizarBarra();
+}
+
+let cronometro = setInterval(() => {
+
+tempo--;
+
+document.getElementById("tempo").textContent = tempo;
+
+if(tempo <= 0){
+
+clearInterval(cronometro);
+
+salvarRanking();
+
+alert("Fim de jogo!\nPontuação: " + pontos);
+
+}
+
+},1000);
+
+function salvarRanking(){
+
+let ranking =
+JSON.parse(localStorage.getItem("ranking")) || [];
+
+ranking.push({
+pontos:pontos
+});
+
+ranking.sort((a,b)=>b.pontos-a.pontos);
+
+ranking = ranking.slice(0,5);
+
+localStorage.setItem(
+"ranking",
+JSON.stringify(ranking)
+);
+
+mostrarRanking();
+}
+
+function mostrarRanking(){
+
+let ranking =
+JSON.parse(localStorage.getItem("ranking")) || [];
+
+let lista =
+document.getElementById("listaRanking");
+
+lista.innerHTML = "";
+
+ranking.forEach(item => {
+
+lista.innerHTML +=
+"<li>" + item.pontos + " pts</li>";
+
+});
+
+}
+
+mostrarRanking();
+
+</script>
+
+</body>
+</html>
